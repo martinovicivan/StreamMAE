@@ -1,0 +1,51 @@
+# @package _global_
+# MoCo-v3 ViT-S, streaming on WT++12h (London) with DataDrop.
+# Paper baseline (weights not released). Evaluate the momentum encoder (momentum_backbone).
+defaults:
+  - /base/wt_stream
+  - /cities/wt_london
+  - _self_
+  - override /hydra/hydra_logging: disabled
+  - override /hydra/job_logging: disabled
+
+name: mocov3_vit_small_wt_london
+method: mocov3
+backbone:
+  name: vit_small
+  kwargs: {}
+method_kwargs:
+  proj_hidden_dim: 4096
+  proj_output_dim: 256
+  pred_hidden_dim: 4096
+  temperature: 0.2
+  use_swa: true                   # SWA copy is tracked but not evaluated
+  swa_start_step: 5000
+  swa_update_freq: 100
+momentum: {base_tau: 0.996, final_tau: 0.9996}
+optimizer:
+  batch_size: 256
+  lr: 1.0e-4
+  weight_decay: 0.1
+  kwargs:
+    betas: [0.9, 0.999]
+devices: 2
+log_every_n_steps: 10
+augmentations:   # 2 crops (224)
+  - rrc: {enabled: true, crop_min_scale: 0.08, crop_max_scale: 1.0}
+    color_jitter: {prob: 0.8, brightness: 0.4, contrast: 0.4, saturation: 0.2, hue: 0.1}
+    grayscale: {prob: 0.2}
+    gaussian_blur: {prob: 1.0}
+    solarization: {prob: 0.0}
+    equalization: {prob: 0.0}
+    horizontal_flip: {prob: 0.5}
+    crop_size: 224
+    num_crops: 1
+  - rrc: {enabled: true, crop_min_scale: 0.08, crop_max_scale: 1.0}
+    color_jitter: {prob: 0.8, brightness: 0.4, contrast: 0.4, saturation: 0.2, hue: 0.1}
+    grayscale: {prob: 0.2}
+    gaussian_blur: {prob: 0.1}
+    solarization: {prob: 0.2}
+    equalization: {prob: 0.0}
+    horizontal_flip: {prob: 0.5}
+    crop_size: 224
+    num_crops: 1

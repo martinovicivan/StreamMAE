@@ -1,0 +1,15 @@
+# @package data
+# WT++25h: the videos concatenated in this order.
+# Every 8th frame of the 30 fps videos (3.75 fps). Streamed with delta 1.
+videoframe_step: 8
+videoframe_cities:
+  - London
+  - Venice
+  - Amsterdam
+  - Singapore
+  - Istanbul
+  - Bangkok
+  - Stockholm
+  - Kuala_Lumpur
+  - Zurich
+  - Chiang_Mai

@@ -1,0 +1,89 @@
+# @package _global_
+# Settings shared by all pretraining runs on WT++ frames: data
+# stream, checkpointing, ImageNet-100 kNN monitor and Lightning trainer.
+# Method settings: base/mae_wt.yaml (MAE / StreamMAE) or the files in extra/.
+#
+# Paths are read from environment variables (with defaults):
+#   WT_DATA_DIR    directory with one <video>.lmdb per video (default backend),
+#                  or one <video>/ directory of JPEG frames per video when
+#                  data.videoframe_backend=image_folder
+#   IN100_DIR      ImageNet-100 root with train/ and val/ (offline kNN probe)
+#   CKPT_DIR       where checkpoints and args.json are written
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+
+seed: 5
+
+data:
+  train_path: ${oc.env:WT_DATA_DIR,/data/wt_lmdbs}
+  videoframe_backend: lmdb        # lmdb | image_folder (the same JPEG frames as files)
+  num_workers: 32
+  videoframe_cache_size: 256
+  # Videos and frame step come from cities/*.yaml.
+  # Streaming order: the stream advances by `sliding_delta` frames per step.
+  videoframe_cont: true
+  sliding_delta: 1
+  # DataDrop: each step trains on a batch (512 frames) drawn uniformly from a
+  # window of the last 2048 stream frames.
+  datadrop: true
+  datadrop_window: 2048
+  datadrop_min_fill: 2048
+  datadrop_seed: 5
+  # i.i.d. sampler (base/iid_sampler.yaml).
+  uniform_ddp_sampler: false
+  uniform_ddp_num_batches: 0
+
+optimizer:
+  name: adamw
+
+scheduler:
+  name: linear_iter-based         # linear warm-up (LinearLR), then constant lr
+  interval: step
+  linear_warmup_proportion: 0.05
+  linear_start_factor: 0.01
+
+checkpoint:
+  enabled: true
+  dir: ${oc.env:CKPT_DIR,trained_models}
+  num_savings: 1
+  latest_step_frequency: -1
+  latest_step_logdir: null
+  keep_prev: false
+
+offline_knn:
+  enabled: true
+  bank_dir: ${oc.env:IN100_DIR,/data/imagenet100}/train
+  val_dir: ${oc.env:IN100_DIR,/data/imagenet100}/val
+  k: 20
+  every_n_steps: 5000
+  batch_size: 256
+  num_workers: 8
+  distance: euclidean
+  image_size: 224
+
+wandb:
+  enabled: false
+  entity: null
+  project: streammae
+  offline: false
+
+performance:
+  disable_channel_last: false
+
+resume_from_checkpoint: null
+resume_args_path: null
+log_dir: logs                     # CSV logs when W&B is disabled
+
+# Lightning trainer
+max_epochs: 1                     # one pass over the stream
+max_steps: -1
+devices: 4
+num_nodes: 1
+accelerator: gpu
+strategy: ddp
+sync_batchnorm: true
+precision: 16-mixed
+accumulate_grad_batches: 1

@@ -1,0 +1,5 @@
+# @package data
+# WT++12h (London): every 8th frame of the 30 fps video (3.75 fps). Streamed with delta 1.
+videoframe_step: 8
+videoframe_cities:
+  - London

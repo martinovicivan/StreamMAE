@@ -1,0 +1,17 @@
+# @package _global_
+# MAE, standard i.i.d. training on the WT++12h (London) frames, ViT-B.
+# Released model: vit_base_patch16_224.mae_iid_wt12h
+defaults:
+  - /base/mae_wt
+  - /base/mae_plain
+  - /base/iid_sampler
+  - /cities/wt_london
+  - _self_
+  - override /hydra/hydra_logging: disabled
+  - override /hydra/job_logging: disabled
+
+name: mae_iid_vit_base_wt_london
+backbone:
+  name: vit_base
+data:
+  num_workers: 14                 # as used for the released model (affects augmentation RNG)

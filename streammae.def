@@ -1,0 +1,24 @@
+Bootstrap: docker
+From: condaforge/miniforge3:24.11.3-2
+
+# StreamMAE environment as an Apptainer image (same recipe as the Dockerfile).
+#   apptainer build streammae.sif streammae.def          (run from the repository root)
+#   apptainer exec --nv streammae.sif python main_pretrain.py ...
+# The scripts in scripts/ take the image via IMAGE=/path/to/streammae.sif.
+
+%files
+    requirements.txt /opt/streammae/requirements.txt
+
+%environment
+    export PATH=/opt/conda/envs/streammae/bin:$PATH
+    export PYTHONNOUSERSITE=1
+
+%post
+    export PIP_NO_CACHE_DIR=1
+    conda create -y -n streammae python=3.11
+    conda clean -afy
+    /opt/conda/envs/streammae/bin/pip install --upgrade pip
+    /opt/conda/envs/streammae/bin/pip install -r /opt/streammae/requirements.txt
+
+%runscript
+    exec "$@"

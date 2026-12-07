@@ -1,0 +1,11 @@
+# @package _global_
+# StreamMAE ViT-S, WT++25h.
+# Released model: vit_small_patch16_224.streammae_wt25h
+defaults:
+  - /base/mae_wt
+  - /cities/wt25h
+  - _self_
+  - override /hydra/hydra_logging: disabled
+  - override /hydra/job_logging: disabled
+
+name: streammae_vit_small_wt25h

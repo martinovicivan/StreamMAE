@@ -1,0 +1,18 @@
+# @package _global_
+# StreamMAE ViT-B, WT++95h.
+# Released models: vit_base_patch16_224.streammae_wt95h and
+# vit_base_patch16_224.streammae_wt95h_avg (average of the 40/60/80/100% checkpoints).
+defaults:
+  - /base/mae_wt
+  - /cities/wt95h
+  - _self_
+  - override /hydra/hydra_logging: disabled
+  - override /hydra/job_logging: disabled
+
+name: streammae_vit_base_wt95h
+backbone:
+  name: vit_base
+optimizer:
+  lr: 4.0e-5
+checkpoint:
+  num_savings: 5                  # checkpoints at 20/40/60/80/100%

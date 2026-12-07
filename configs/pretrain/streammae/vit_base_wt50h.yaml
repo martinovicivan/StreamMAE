@@ -1,0 +1,15 @@
+# @package _global_
+# StreamMAE ViT-B, WT++50h.
+# Released model: vit_base_patch16_224.streammae_wt50h
+defaults:
+  - /base/mae_wt
+  - /cities/wt50h
+  - _self_
+  - override /hydra/hydra_logging: disabled
+  - override /hydra/job_logging: disabled
+
+name: streammae_vit_base_wt50h
+backbone:
+  name: vit_base
+optimizer:
+  lr: 4.0e-5

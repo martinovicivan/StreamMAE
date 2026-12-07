@@ -1,0 +1,17 @@
+# @package _global_
+# StreamMAE ViT-S, WT++95h.
+# Released model: vit_small_patch16_224.streammae_wt95h
+defaults:
+  - /base/mae_wt
+  - /cities/wt95h
+  - _self_
+  - override /hydra/hydra_logging: disabled
+  - override /hydra/job_logging: disabled
+
+name: streammae_vit_small_wt95h
+method_kwargs:
+  use_swa: true                   # SWA copy is tracked but not evaluated
+  swa_start_step: 50000
+  swa_update_freq: 50000
+checkpoint:
+  num_savings: 5                  # checkpoints at 20/40/60/80/100%

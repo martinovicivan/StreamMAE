@@ -1,0 +1,27 @@
+# @package _global_
+# MAE, standard i.i.d. training on ImageNet-1K (159,953 steps, as the WT++12h runs).
+# IN1K_TRAIN_DIR (train/ with one folder of JPEGs per class) is read as a single
+# stream of all images (step 1) and sampled i.i.d.
+# Released model: vit_base_patch16_224.mae_iid_in1k
+defaults:
+  - /base/mae_wt
+  - /base/mae_plain
+  - /base/iid_sampler
+  - _self_
+  - override /hydra/hydra_logging: disabled
+  - override /hydra/job_logging: disabled
+
+name: mae_iid_in1k_vit_base
+backbone:
+  name: vit_base
+optimizer:
+  batch_size: 128
+  lr: 8.0e-5
+devices: 4
+data:
+  train_path: ${oc.env:IN1K_TRAIN_DIR,/data/in1k/train}
+  videoframe_backend: image_folder
+  videoframe_cities: null
+  videoframe_step: 1
+checkpoint:
+  num_savings: 2

@@ -1,0 +1,16 @@
+# @package _global_
+# i.i.d. training: every step draws a fresh uniform batch from all frames
+# (BroadcastUniformBatchSampler) instead of consuming the stream in order.
+# DataDrop and the sequential stream are switched off (they exclude each other).
+data:
+  videoframe_cont: false
+  datadrop: false
+  datadrop_window: 0
+  datadrop_min_fill: 0
+  uniform_ddp_sampler: true
+  uniform_ddp_num_batches: 159953   # same number of steps as the 12 h stream
+
+scheduler:
+  name: warmup_cosine_step       # linear warm-up from warmup_start_lr, then cosine decay to min_lr
+  warmup_start_lr: 0.0
+  min_lr: 0.0

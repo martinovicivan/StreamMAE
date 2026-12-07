@@ -1,0 +1,66 @@
+# @package _global_
+# MAE / StreamMAE on WT++ frames (StreamMAE defaults, ViT-S, 4 GPUs).
+# base/mae_plain.yaml switches the StreamMAE additions off (MAE baseline / IID).
+defaults:
+  - /base/wt_stream
+  - _self_
+
+name: mae-wt
+method: mae
+
+backbone:
+  name: vit_small
+  kwargs:
+    drop_path_rate: 0.25          # stochastic depth
+
+method_kwargs:
+  decoder_embed_dim: 512
+  decoder_depth: 8
+  decoder_num_heads: 16
+  mask_ratio: 0.75
+  norm_pix_loss: true
+  use_swa: false
+  swa_start_step: 10000
+  swa_update_freq: 500
+
+data:
+  # Motion-biased crop selection.
+  videoframe_cache_prev_patch_l1: true
+  videoframe_prev_patch_l1_patch_size: 16
+  videoframe_motion_crop_enabled: true
+  videoframe_motion_crop_num_candidates: 4
+  videoframe_motion_crop_window_height_patches: 21
+  videoframe_motion_crop_window_width_patches: 0   # 0 = keep frame aspect ratio
+  videoframe_motion_crop_apply_fraction: 0.5
+  videoframe_motion_crop_seed: 5
+
+augmentations:
+  - rrc:
+      enabled: true
+      crop_min_scale: 0.08
+      crop_max_scale: 1.0
+    color_jitter:
+      prob: 0.5
+      brightness: 0.4
+      contrast: 0.4
+      saturation: 0.2
+      hue: 0.1
+    grayscale:
+      prob: 0.0
+    gaussian_blur:
+      prob: 0.0
+    solarization:
+      prob: 0.0
+    equalization:
+      prob: 0.0
+    horizontal_flip:
+      prob: 0.5
+    crop_size: 224
+    num_crops: 1
+
+optimizer:
+  batch_size: 128                 # per device
+  lr: 8.0e-5                      # base lr, scaled by batch_size * devices / 256
+  weight_decay: 0.05
+  kwargs:
+    betas: [0.9, 0.95]

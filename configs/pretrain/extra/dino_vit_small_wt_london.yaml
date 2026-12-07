@@ -1,0 +1,64 @@
+# @package _global_
+# DINO ViT-S, streaming on WT++12h (London) with DataDrop.
+# Paper baseline (weights not released). Evaluate the teacher (momentum_backbone).
+defaults:
+  - /base/wt_stream
+  - /cities/wt_london
+  - _self_
+  - override /hydra/hydra_logging: disabled
+  - override /hydra/job_logging: disabled
+
+name: dino_vit_small_wt_london
+method: dino
+backbone:
+  name: vit_small
+  kwargs: {patch_size: 16, drop_path_rate: 0.1, dynamic_img_size: true}
+method_kwargs:
+  proj_hidden_dim: 2048
+  proj_output_dim: 256
+  num_prototypes: 8192
+  norm_last_layer: true
+  use_bn_in_head: false
+  student_temperature: 0.1
+  teacher_temperature: 0.04
+  warmup_teacher_temperature: 0.04
+  warmup_teacher_temperature_epochs: 0
+  clip_grad: 3.0
+  freeze_last_layer: 0
+momentum: {base_tau: 0.996, final_tau: 0.9996}
+optimizer:
+  batch_size: 256
+  lr: 1.0e-4
+  weight_decay: 0.04
+  kwargs:
+    betas: [0.9, 0.999]
+devices: 2
+log_every_n_steps: 10
+augmentations:   # 2 global crops (224) + 4 local crops (96)
+  - rrc: {enabled: true, crop_min_scale: 0.4, crop_max_scale: 1.0}
+    color_jitter: {prob: 0.8, brightness: 0.4, contrast: 0.4, saturation: 0.2, hue: 0.1}
+    grayscale: {prob: 0.2}
+    gaussian_blur: {prob: 1.0}
+    solarization: {prob: 0.0}
+    equalization: {prob: 0.0}
+    horizontal_flip: {prob: 0.5}
+    crop_size: 224
+    num_crops: 1
+  - rrc: {enabled: true, crop_min_scale: 0.4, crop_max_scale: 1.0}
+    color_jitter: {prob: 0.8, brightness: 0.4, contrast: 0.4, saturation: 0.2, hue: 0.1}
+    grayscale: {prob: 0.2}
+    gaussian_blur: {prob: 0.1}
+    solarization: {prob: 0.2}
+    equalization: {prob: 0.0}
+    horizontal_flip: {prob: 0.5}
+    crop_size: 224
+    num_crops: 1
+  - rrc: {enabled: true, crop_min_scale: 0.05, crop_max_scale: 0.4}
+    color_jitter: {prob: 0.8, brightness: 0.4, contrast: 0.4, saturation: 0.2, hue: 0.1}
+    grayscale: {prob: 0.2}
+    gaussian_blur: {prob: 0.5}
+    solarization: {prob: 0.0}
+    equalization: {prob: 0.0}
+    horizontal_flip: {prob: 0.5}
+    crop_size: 96
+    num_crops: 4

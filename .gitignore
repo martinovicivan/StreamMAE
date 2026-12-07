@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pdf
+wandb/
+logs/
+trained_models/
+outputs/
+*.sif
+*.ckpt
+*.pth

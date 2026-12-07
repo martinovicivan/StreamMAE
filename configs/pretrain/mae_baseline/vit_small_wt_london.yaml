@@ -1,0 +1,15 @@
+# @package _global_
+# MAE streaming baseline ViT-S, WT++12h (London) (DataDrop kept, no other StreamMAE additions).
+# Released model: vit_small_patch16_224.mae_baseline_wt12h
+defaults:
+  - /base/mae_wt
+  - /base/mae_plain
+  - /cities/wt_london
+  - _self_
+  - override /hydra/hydra_logging: disabled
+  - override /hydra/job_logging: disabled
+
+name: mae_baseline_vit_small_wt_london
+optimizer:
+  batch_size: 256
+devices: 2
